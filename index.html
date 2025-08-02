@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Surprise!</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+    body { margin:0; font-family:'Inter',sans-serif; overflow:hidden; }
+    .main-container {
+        min-height:100vh; width:100%; display:flex;
+        align-items:center; justify-content:center;
+        padding:1rem;
+        background:linear-gradient(to bottom right,#a78bfa,#ec4899,#ef4444);
+        overflow:hidden;
+        position:relative;
+    }
+    .card {
+        background:linear-gradient(270deg,#f6d0e8,#cbb4f6,#ffe5af,#f6d0e8);
+        padding:2rem; border-radius:1.5rem;
+        box-shadow:0 0 30px rgba(255,255,255,0.8),0 20px 25px -5px rgba(0,0,0,0.2);
+        text-align:center; max-width:32rem; width:100%;
+        position:relative; transform:scale(1); opacity:1;
+        transition:transform 0.3s ease-out, opacity 0.3s ease-out;
+        overflow:hidden;
+        border: 4px solid #fff;
+        animation: glowBorder 2s infinite alternate;
+    }
+    @keyframes glowBorder {
+        0% { box-shadow:0 0 20px #ff99cc,0 0 40px #ff99cc; }
+        100% { box-shadow:0 0 20px #ffff99,0 0 40px #ffff99; }
+    }
+    .popup-overlay { position:fixed; inset:0; background-color:rgba(0,0,0,0.7);
+        display:flex; align-items:center; justify-content:center;
+        padding:1rem; z-index:50; transition:opacity 0.3s ease-out; }
+    .popup-content.hidden { transform:scale(0.95); opacity:0; }
+    .btn { font-weight:700; padding:1rem 2rem; border-radius:9999px;
+        font-size:2.25rem; cursor:pointer; border:none;
+        transition:all 0.3s ease-in-out; position:relative; overflow:hidden;
+    }
+    .btn::before {
+        content:''; position:absolute; inset:0;
+        background:rgba(255,255,255,0.2); transform:translateX(-100%);
+        transition:transform 0.4s ease; z-index:0;
+    }
+    .btn:hover::before { transform:translateX(0); }
+    .btn span { position:relative; z-index:1; }
+    .btn:hover { transform:scale(1.1); }
+    .btn-blue { background:#2563eb; color:#fff; }
+    .btn-yellow { background:#eab308; color:#fff; }
+    .btn-green { background:#16a34a; color:#fff; }
+    .img-circle { 
+        width:15rem; 
+        height:15rem; 
+        border-radius:9999px;
+        margin:auto; 
+        object-fit:cover; 
+        border:6px solid #fbcfe8; 
+        animation: popIn 1s ease;
+    }
+    @keyframes popIn { from {transform:scale(0);} to {transform:scale(1);} }
+    .close-btn { position:absolute; top:1rem; right:1rem;
+        font-size:1.875rem; cursor:pointer; border:none; background:none; }
+
+    .typing { 
+        border-right:2px solid #333;
+        white-space:nowrap; overflow:hidden;
+        width:0; animation: typing 4s steps(30,end) forwards, blink 0.75s step-end infinite;
+        font-size:1.4rem;
+    }
+    @keyframes typing { from {width:0} to {width:100%} }
+    @keyframes blink { 50% {border-color:transparent} }
+
+    .balloon { position:absolute; width:30px; height:40px; border-radius:50% 50% 45% 45%;
+        animation: floatUp 3s linear forwards; z-index:10; }
+    .balloon::after { content:''; position:absolute; bottom:-10px; left:50%; width:2px; height:15px;
+        background:#555; transform:translateX(-50%); }
+    @keyframes floatUp { 0%{transform:translateY(0);opacity:1;}100%{transform:translateY(-500px);opacity:0;} }
+
+    .spark { position:absolute; width:5px; height:15px; opacity:0.8;
+        transform-origin:bottom center; animation:sparkMove 600ms ease-out forwards; }
+    @keyframes sparkMove {0%{transform:rotate(0deg) translateY(0);opacity:1;}100%{transform:rotate(var(--angle)) translateY(-50px);opacity:0;}}
+
+    .flower { position:absolute; font-size:2rem; animation:flowerFall 4s linear forwards; opacity:0.9;}
+    @keyframes flowerFall {0%{transform:translateY(-50px) rotate(0deg);opacity:1;}100%{transform:translateY(500px) rotate(360deg);opacity:0;}}
+
+    .confetti { position:absolute; width:10px; height:10px; background:var(--confetti-color); animation:confettiFall 3s linear forwards; }
+    @keyframes confettiFall {0%{transform:translateY(0) rotate(0);}100%{transform:translateY(400px) rotate(720deg);opacity:0;}}
+
+    /* Colorful Bubble Effect */
+    .bubble {
+        position: absolute;
+        bottom: -60px;
+        border-radius: 50%;
+        animation: bubbleUp 8s linear forwards;
+        opacity: 0.7;
+    }
+    @keyframes bubbleUp {
+        0% { transform: translateY(0) scale(1); opacity: 0.8; }
+        100% { transform: translateY(-110vh) scale(0.5); opacity: 0; }
+    }
+
+    .happy-birthday-text {
+        font-family: 'Pacifico', cursive;
+        font-size: 3.2rem;
+        background: linear-gradient(45deg, #ff6ec7, #f9d423);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-top: 1rem;
+    }
+    .birthday-name {
+        font-family: 'Pacifico', cursive;
+        font-size: 2.8rem;
+        color: #4d96ff;
+        font-weight: bold;
+        display: block;
+        margin-bottom: 1.2rem;
+    }
+</style>
+</head>
+<body>
+<div id="app" class="main-container"></div>
+
+<!-- Applause sound & Happy Birthday Background music -->
+<audio id="applause-sound" src="https://www.soundjay.com/human/applause-8.mp3" preload="auto"></audio>
+<audio id="bg-music" src="https://media.vole.wtf/happy-birthday/les-dawson.mp3" preload="auto" loop></audio>
+
+<script>
+const appDiv = document.getElementById('app');
+let currentStep = 1;
+let showSurprisePopup = false;
+let showBirthdayPopup = false;
+let birthdayPerson = 'SAGAR DON';   
+let birthdayImage = "birthday.jpg.jpg";  
+let bubbleInterval;
+
+function renderPage() {
+    appDiv.innerHTML = '';
+    if (bubbleInterval) clearInterval(bubbleInterval);
+
+    switch (currentStep) {
+        case 1:
+            appDiv.innerHTML = `<button class="btn btn-blue"><span>Please Click Me!</span></button>`;
+            appDiv.querySelector('.btn').addEventListener('click', () => { 
+                document.getElementById('bg-music').play();
+                currentStep = 2; renderPage(); 
+            });
+            break;
+        case 2:
+            startBubbleEffect(appDiv);
+            appDiv.innerHTML = `<button class="btn btn-yellow"><span>See Your Surprise!</span></button>`;
+            appDiv.querySelector('.btn').addEventListener('click', () => { 
+                showSurprisePopup = true; renderPopups(); 
+            });
+            break;
+        case 3:
+            startBubbleEffect(appDiv);
+            appDiv.innerHTML = `<button class="btn btn-green"><span>Reveal Your Surprise!</span></button>`;
+            appDiv.querySelector('.btn').addEventListener('click', () => { 
+                showBirthdayPopup = true; renderPopups(); 
+            });
+            break;
+    }
+}
+
+function renderPopups() {
+    document.getElementById('surprise-popup-overlay')?.remove();
+    document.getElementById('birthday-popup-overlay')?.remove();
+
+    if (showSurprisePopup) {
+        const overlay = document.createElement('div');
+        overlay.id = 'surprise-popup-overlay';
+        overlay.className = 'popup-overlay opacity-0';
+        overlay.innerHTML = `
+            <div class="card popup-content hidden">
+                <button class="close-btn">&times;</button>
+                <h1 style="font-size:3rem; font-weight:800;">Hi buddy,</h1>
+                <p style="font-size:1.5rem;">I have a surprise for you!</p>
+            </div>`;
+        document.body.appendChild(overlay);
+        setTimeout(() => { overlay.classList.remove('opacity-0'); overlay.querySelector('.popup-content').classList.remove('hidden'); }, 10);
+        setTimeout(() => { overlay.remove(); showSurprisePopup = false; currentStep = 3; renderPage(); }, 1000);
+        overlay.querySelector('.close-btn').addEventListener('click', () => { overlay.remove(); showSurprisePopup = false; currentStep = 3; renderPage(); });
+    }
+
+    if (showBirthdayPopup) {
+        const overlay = document.createElement('div');
+        overlay.id = 'birthday-popup-overlay';
+        overlay.className = 'popup-overlay opacity-0';
+        overlay.innerHTML = `
+            <div class="card popup-content">
+                <button class="close-btn">&times;</button>
+                <p style="font-size:3rem;">🎉</p>
+                ${birthdayImage ? `<img src="${birthdayImage}" alt="${birthdayPerson}" class="img-circle">` : ''}
+                <h1 class="happy-birthday-text">Happy Birthday</h1>
+                <span class="birthday-name">${birthdayPerson}</span>
+                <p class="typing">Wishing you all the happiness and success in life. Have an amazing year ahead! 🎂</p>
+                <p style="font-size:3rem;margin-top:2rem;">🎂</p>
+            </div>`;
+        document.body.appendChild(overlay);
+
+        setTimeout(() => { 
+            overlay.classList.remove('opacity-0'); 
+            overlay.querySelector('.popup-content').classList.remove('hidden'); 
+            createBalloons(overlay.querySelector('.card'));   
+            createCrackers(overlay.querySelector('.card'));
+            createFlowersLoop(overlay.querySelector('.card'));
+            createConfetti(overlay.querySelector('.card'));
+            document.getElementById('applause-sound').play();
+        }, 10);
+
+        overlay.querySelector('.close-btn').addEventListener('click', () => { overlay.remove(); showBirthdayPopup = false; });
+    }
+}
+
+function startBubbleEffect(container) {
+    const colors = ["#FF6B6B","#FFD93D","#6BCB77","#4D96FF","#FF9F1C","#E76F51","#a78bfa","#ec4899","#ef4444"];
+    bubbleInterval = setInterval(() => {
+        const bubble = document.createElement('div');
+        bubble.classList.add('bubble');
+        const size = Math.random() * 40 + 10 + 'px';
+        bubble.style.width = size;
+        bubble.style.height = size;
+        bubble.style.left = Math.random() * 100 + '%';
+        bubble.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        bubble.style.opacity = (Math.random() * 0.5 + 0.5).toFixed(2);
+        bubble.style.animationDuration = (4 + Math.random() * 4) + 's';
+        container.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 8000);
+    }, 300);
+}
+
+function createBalloons(container) {
+    for (let i = 0; i < 20; i++) {
+        const balloon = document.createElement('div');
+        balloon.className = 'balloon';
+        balloon.style.left = Math.random() * 100 + "%";
+        balloon.style.backgroundColor = getRandomColor();
+        container.appendChild(balloon);
+        setTimeout(() => balloon.remove(), 3000); 
+    }
+}
+
+function createCrackers(container) {
+    for (let i = 0; i < 40; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark';
+        spark.style.left = "50%";
+        spark.style.top = "50%";
+        spark.style.setProperty('--angle', `${Math.random() * 360}deg`);
+        spark.style.backgroundColor = getRandomColor();
+        container.appendChild(spark);
+        setTimeout(() => spark.remove(), 600);
+    }
+}
+
+function createFlowersLoop(container) {
+    const flowers = ["🌸","🌺","🌼","💐","🌻"];
+    setInterval(() => {
+        const flower = document.createElement('div');
+        flower.className = 'flower';
+        flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+        flower.style.left = Math.random() * 100 + "%";
+        flower.style.animationDuration = (3 + Math.random()*2) + "s";
+        container.appendChild(flower);
+        setTimeout(() => flower.remove(), 4000);
+    }, 500);
+}
+
+function createConfetti(container) {
+    const colors = ["#FF6B6B","#FFD93D","#6BCB77","#4D96FF","#FF9F1C","#E76F51"];
+    for(let i=0; i<50; i++){
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.setProperty('--confetti-color', colors[Math.floor(Math.random()*colors.length)]);
+        confetti.style.left = Math.random()*100 + "%";
+        confetti.style.top = "-10px";
+        container.appendChild(confetti);
+        setTimeout(()=>confetti.remove(),3000);
+    }
+}
+
+function getRandomColor() {
+    const colors = ["#FF6B6B","#FFD93D","#6BCB77","#4D96FF","#FF9F1C","#E76F51"];
+    return colors[Math.floor(Math.random() * colors.length)];
+}
+
+window.onload = renderPage;
+</script>
+</body>
+</html>
